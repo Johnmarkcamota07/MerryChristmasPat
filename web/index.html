@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05030c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:title" content="Merry Christmas Patpat" />
+  <meta property="og:description" content="Tap the bouquet to watch it bloom, then open the letter below." />
+  <title>Merry Christmas Patpat</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Full-screen 3D interactive bouquet canvas (no navigation bars) -->
+  <div id="canvas-wrap" aria-label="Interactive 3D sunflower and lily bouquet"></div>
+
+  <!-- Whisper-soft tap prompt in bud state (fades away once bloomed) -->
+  <button class="tap-prompt" id="tap-prompt" type="button" aria-label="Tap bouquet to bloom">
+    <span class="pulse-dot" aria-hidden="true"></span>
+    <span>Tap the bouquet to bloom</span>
+  </button>
+
+  <!-- Clickable Wax-Sealed Envelope centered below the bouquet -->
+  <div class="envelope-stage" id="envelope-stage">
+    <button class="envelope-btn" id="envelope-btn" type="button" aria-label="Open Christmas letter">
+      <div class="envelope" id="envelope">
+        <div class="env-back"></div>
+        <div class="env-paper-peek"></div>
+        <div class="env-pocket-left"></div>
+        <div class="env-pocket-right"></div>
+        <div class="env-pocket-bottom"></div>
+        <div class="env-flap"></div>
+        <div class="wax-seal" aria-hidden="true">
+          <span class="seal-star">✦</span>
+        </div>
+      </div>
+      <span class="envelope-caption">Tap to open letter</span>
+    </button>
+  </div>
+
+  <!-- Christmas Letter Modal (edit the message below before publishing to GitHub Pages!) -->
+  <div class="letter-overlay" id="letter-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="letter-heading">
+    <div class="letter-backdrop" id="letter-backdrop"></div>
+    <article class="letter-card" id="letter-card">
+      <button class="letter-close" id="letter-close" type="button" aria-label="Close letter">✕</button>
+      <div class="letter-ornament" aria-hidden="true">✦ ✿ ✦</div>
+      <h2 class="letter-heading" id="letter-heading">Merry Christmas, Patpat</h2>
+      <div class="letter-body" id="letter-body">
+        <p>Dearest Patpat,</p>
+        <p>
+          I wanted to give you flowers that never wilt—five bright sunflowers,
+          a few soft lilies, and a little bit of starlight made just for you.
+        </p>
+        <p>
+          Thank you for bringing so much warmth and light into every single day.
+          May your Christmas be filled with peace, laughter, and everything that makes you smile.
+        </p>
+      </div>
+      <p class="letter-signoff" id="letter-signoff">Always yours, ✦</p>
+    </article>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

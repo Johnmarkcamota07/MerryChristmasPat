@@ -1,0 +1,402 @@
+:root {
+  --bg-top: #070512;
+  --bg-bot: #030208;
+  --gold: #f5cd79;
+  --gold-deep: #c9923a;
+  --cream: #f7efe2;
+  --cream-dark: #e6d5bc;
+  --wax: #9e2a2b;
+  --wax-glow: #c93b3c;
+  --ink: #2c2018;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #150e2b 0%, var(--bg-top) 56%, var(--bg-bot) 100%);
+  color: #f9f4ea;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#canvas-wrap {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Whisper-soft tap-to-bloom prompt (sits subtly above the envelope in bud state) */
+.tap-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 205, 121, 0.34);
+  background: rgba(15, 11, 28, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff6e0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), 0 0 22px rgba(245, 205, 121, 0.14);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: floatHint 2.8s ease-in-out infinite;
+}
+
+.tap-prompt.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px) scale(0.94);
+  animation: none;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 0 rgba(245, 205, 121, 0.72);
+  animation: pulseRing 1.9s ease-out infinite;
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(245, 205, 121, 0.72); }
+  70% { box-shadow: 0 0 0 10px rgba(245, 205, 121, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 205, 121, 0); }
+}
+
+@keyframes floatHint {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
+}
+
+/* =========================================================================
+   Clickable Wax-Sealed Envelope centered directly below the bouquet
+   ========================================================================= */
+.envelope-stage {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.envelope-btn {
+  pointer-events: auto;
+  appearance: none;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-btn:hover {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.envelope-btn:active {
+  transform: scale(0.96);
+}
+
+.envelope {
+  position: relative;
+  width: 112px;
+  height: 74px;
+  perspective: 520px;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(245, 205, 121, 0.18));
+  transition: filter 0.45s ease;
+  animation: envBreath 3.6s ease-in-out infinite;
+}
+
+.envelope-stage.bloomed .envelope {
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 26px rgba(245, 205, 121, 0.38));
+}
+
+@keyframes envBreath {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.env-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(155deg, #2a2135 0%, #191323 100%);
+  border: 1.2px solid rgba(235, 192, 110, 0.58);
+  box-shadow: inset 0 0 14px rgba(245, 205, 121, 0.1);
+}
+
+/* Cream letter peeking softly inside the envelope */
+.env-paper-peek {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 10px;
+  height: 54px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f1e3cb 100%);
+  border: 1px solid rgba(201, 146, 58, 0.35);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.envelope.opening .env-paper-peek {
+  transform: translateY(-22px);
+}
+
+/* Folded side & bottom pockets */
+.env-pocket-left,
+.env-pocket-right,
+.env-pocket-bottom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.env-pocket-left {
+  background: linear-gradient(125deg, #241c2f 0%, #181222 100%);
+  clip-path: polygon(0 0, 52% 52%, 0 100%);
+  border-radius: 6px;
+  z-index: 3;
+}
+
+.env-pocket-right {
+  background: linear-gradient(235deg, #241c2f 0%, #181222 100%);
+  clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+  border-radius: 6px;
+  z-index: 3;
+}
+
+.env-pocket-bottom {
+  background: linear-gradient(180deg, #2c2238 0%, #171221 100%);
+  clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+  border-radius: 0 0 6px 6px;
+  border-bottom: 1.2px solid rgba(235, 192, 110, 0.55);
+  z-index: 4;
+}
+
+/* Top triangular flap with 3D flip animation on click */
+.env-flap {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #332742 0%, #20182d 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 58%);
+  border-top: 1.2px solid rgba(245, 205, 121, 0.65);
+  transform-origin: top center;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 5;
+}
+
+.envelope.opening .env-flap {
+  transform: rotateX(168deg);
+  z-index: 1;
+}
+
+/* Warm crimson-gold wax seal in the middle of the flap */
+.wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, var(--wax-glow) 0%, var(--wax) 65%, #661718 100%);
+  border: 1px solid rgba(245, 205, 121, 0.72);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 12px rgba(245, 205, 121, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.envelope.opening .wax-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+}
+
+.seal-star {
+  font-size: 0.65rem;
+  color: #ffe7a8;
+  line-height: 1;
+}
+
+.envelope-caption {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 236, 194, 0.86);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+/* =========================================================================
+   Opened Christmas Letter Modal
+   ========================================================================= */
+.letter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.letter-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.letter-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 3, 12, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.letter-card {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 420px);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 34px 28px 30px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(255, 224, 152, 0.22), transparent 45%),
+    linear-gradient(170deg, #fdf8ee 0%, #f5ead6 100%);
+  color: var(--ink);
+  border: 1.5px solid rgba(201, 146, 58, 0.55);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.68),
+    0 0 42px rgba(245, 205, 121, 0.16),
+    inset 0 0 0 6px rgba(201, 146, 58, 0.10);
+  transform: translateY(28px) scale(0.94);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.letter-overlay.open .letter-card {
+  transform: translateY(0) scale(1);
+}
+
+.letter-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(110, 76, 36, 0.24);
+  background: rgba(255, 250, 240, 0.75);
+  color: #5b4024;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.letter-close:hover {
+  background: rgba(235, 212, 174, 0.85);
+}
+
+.letter-close:active {
+  transform: scale(0.92);
+}
+
+.letter-ornament {
+  text-align: center;
+  color: var(--gold-deep);
+  font-size: 0.85rem;
+  letter-spacing: 0.35em;
+  margin-bottom: 10px;
+}
+
+.letter-heading {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.65rem, 6vw, 2.05rem);
+  font-weight: 700;
+  text-align: center;
+  color: #5a2c10;
+  margin-bottom: 18px;
+  line-height: 1.15;
+}
+
+.letter-body {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.14rem;
+  line-height: 1.65;
+  color: #35251a;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.letter-signoff {
+  margin-top: 22px;
+  text-align: right;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: #7c471b;
+}
+
+@media (max-width: 420px) {
+  .envelope {
+    width: 104px;
+    height: 68px;
+  }
+  .tap-prompt {
+    bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+    font-size: 0.78rem;
+  }
+  .letter-card {
+    padding: 28px 22px 24px;
+  }
+}
